@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "BusRoute",
+    "slug": "busroute-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#164A56"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#164A56"
+      }
+    },
+    "extra": {
+      "apiUrl": "http://10.0.2.2:3333"
+    }
+  }
+}

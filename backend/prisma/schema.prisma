@@ -1,0 +1,99 @@
+// Schema do banco de dados - BusRoute
+// Para rodar local rapido sem instalar Postgres, o datasource abaixo usa SQLite.
+// Para produção (Railway/Fly.io/Render), troque provider para "postgresql"
+// e defina DATABASE_URL com a connection string do Postgres (ver README).
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         String     @default("PASSAGEIRO") // "PASSAGEIRO" | "GESTOR"
+  createdAt    DateTime   @default(now())
+  favorites    Favorite[]
+  tickets      Ticket[]
+}
+
+model Line {
+  id          String       @id @default(uuid())
+  code        String       @unique // ex: "T-101"
+  name        String       // ex: "Terminal Central - Bairro Norte"
+  agency      String       // operadora
+  accessible  Boolean      @default(false) // veiculo adaptado PCD
+  price       Float        @default(4.90)
+  stops       LineStop[]
+  schedules   Schedule[]
+  favorites   Favorite[]
+  tickets     Ticket[]
+  busPosition BusPosition?
+}
+
+model Stop {
+  id        String     @id @default(uuid())
+  name      String
+  neighborhood String
+  lat       Float
+  lng       Float
+  lines     LineStop[]
+}
+
+model LineStop {
+  id       String @id @default(uuid())
+  lineId   String
+  stopId   String
+  order    Int
+  line     Line   @relation(fields: [lineId], references: [id])
+  stop     Stop   @relation(fields: [stopId], references: [id])
+
+  @@unique([lineId, stopId])
+}
+
+model Schedule {
+  id            String   @id @default(uuid())
+  lineId        String
+  direction     String   // "ida" | "volta"
+  departureTime String   // "HH:MM"
+  line          Line     @relation(fields: [lineId], references: [id])
+}
+
+// Posição simulada em tempo real de cada linha (RN03)
+model BusPosition {
+  id        String   @id @default(uuid())
+  lineId    String   @unique
+  lat       Float
+  lng       Float
+  updatedAt DateTime @updatedAt
+  line      Line     @relation(fields: [lineId], references: [id])
+}
+
+model Favorite {
+  id       String @id @default(uuid())
+  userId   String
+  lineId   String
+  user     User   @relation(fields: [userId], references: [id])
+  line     Line   @relation(fields: [lineId], references: [id])
+
+  @@unique([userId, lineId])
+}
+
+// Compra de passagem (RN05) + Histórico (RN06)
+model Ticket {
+  id            String   @id @default(uuid())
+  userId        String
+  lineId        String
+  price         Float
+  paymentMethod String   // "PIX" | "CARTAO"
+  status        String   @default("PAGO") // "PAGO" | "CANCELADO"
+  purchasedAt   DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id])
+  line          Line     @relation(fields: [lineId], references: [id])
+}

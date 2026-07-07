@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: busroute
+      POSTGRES_PASSWORD: busroute
+      POSTGRES_DB: busroute
+    ports:
+      - "5432:5432"
+    volumes:
+      - busroute_pg_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: "postgresql://busroute:busroute@db:5432/busroute"
+      JWT_SECRET: "troque_este_segredo_em_producao"
+      PORT: 3333
+    ports:
+      - "3333:3333"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: "http://localhost:3333"
+    ports:
+      - "4173:4173"
+
+volumes:
+  busroute_pg_data:
